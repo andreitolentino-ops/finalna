@@ -1,103 +1,175 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>ONE CARE SYSTEM — Modern Healthcare EHR</title>
-
-  <script type="module" src="./main.js"></script>
-  
-  <!-- Tailwind CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  
-  <!-- Progressive Web App capabilities -->
-  <meta name="theme-color" content="#0f766e">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="One Care System">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EHR System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
 </head>
-<body class="bg-slate-50 text-slate-700 min-h-screen antialiased transition-colors duration-500">
+<body class="bg-gray-100">
 
-  <!-- Loading Spinner Overlay -->
-  <div id="loading-overlay" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center">
-    <div class="loader"></div>
-  </div>
-
-  <!-- App header: logo, breadcrumb, search, actions -->
-  <header class="app-header w-full py-4 px-6 bg-white/70 glass border-b sticky top-0 z-40">
-    <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
-      <div class="header-left flex items-center gap-4">
-        <div class="header-logo flex items-center gap-3">
-          <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-sky-600 to-indigo-700 text-white flex items-center justify-center text-lg">🩺</div>
-          <div class="leading-tight">
-            <div class="font-bold text-slate-800">ONE CARE <span class="text-amber-400">SYSTEM</span></div>
-            <div class="text-xs text-slate-500">Modern EHR</div>
-          </div>
-        </div>
-        <div class="breadcrumb ml-4 text-sm text-slate-600">
-          <span id="breadcrumb-current">Dashboard</span>
-        </div>
-      </div>
-
-      <div class="header-center flex-1 px-4">
-        <div class="max-w-xl mx-auto relative">
-          <input id="searchTop" type="search" placeholder="Search patients, MRN, physician... (press /)" class="w-full rounded-lg p-3 border" />
-          <div class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">/</div>
-        </div>
-      </div>
-
-      <div class="header-right flex items-center gap-3">
-        <div id="userDisplayName" class="text-sm text-slate-700 font-medium">
-          <span id="currentUserName">Not signed in</span> 
-          <span id="currentUserRole" class="text-xs text-slate-500 ml-1">(GUEST)</span>
-        </div>
-        <div id="userInfo" class="text-sm text-slate-700">
-          <div class="relative" id="userMenuWrap">
-            <button id="userMenuBtn" class="flex items-center gap-2 px-3 py-1 rounded bg-white/10">
-              <span id="userMenuEmail" class="font-medium">Not signed in</span>
-              <span class="text-xs opacity-60">▾</span>
-            </button>
-            <div id="userMenu" class="hidden absolute right-0 mt-2 w-48 rounded bg-white shadow p-0 z-50">
-              <div class="text-sm p-3 border-b">
-                <strong id="userMenuEmailStrong">Not signed in</strong>
-                <div id="userRole" class="text-xs text-slate-500">GUEST</div>
-              </div>
-              <button id="themeToggleBtn" class="w-full text-left px-3 py-2 text-sm hover:bg-slate-50">Toggle theme</button>
-              <button id="userSignOut" class="w-full text-left px-3 py-2 text-sm text-rose-600 hover:bg-slate-50">Sign out</button>
+    <div class="flex h-screen">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-gray-800 text-white flex flex-col">
+            <div class="p-4 border-b border-gray-700">
+                <h1 class="text-2xl font-bold">EHR System</h1>
             </div>
-          </div>
-        </div>
-        
-        <button id="helpBtn" class="btn btn-ghost" title="Help & Documentation">❓</button>
-        <button id="btnLogout" class="btn btn-ghost" title="Logout">Sign out</button>
-      </div>
-    </div>
-  </header>
+            <nav class="flex-1 p-2 space-y-2">
+                <a href="#" data-tab="patients" class="tab-item flex items-center p-2 rounded-lg hover:bg-gray-700" data-roles="admin,doctor,nurse,bednav,admission">
+                    <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M15 21v-1a6 6 0 00-5.197-5.975M15 10a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    Patients
+                </a>
+                <a href="#" data-tab="departments" class="tab-item flex items-center p-2 rounded-lg hover:bg-gray-700" data-roles="admin,bednav,admission">
+                    <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                    Departments
+                </a>
+                <a href="#" data-tab="admission" class="tab-item flex items-center p-2 rounded-lg hover:bg-gray-700" data-roles="admin,admission">
+                    <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7v8a2 2 0 002 2h4M8 7a2 2 0 012-2h4a2 2 0 012 2v8a2 2 0 01-2 2h-4a2 2 0 01-2-2z"></path></svg>
+                    Patient Admission
+                </a>
+            </nav>
+            <div class="p-4 border-t border-gray-700">
+                <div id="userInfo" class="hidden">
+                    <p>Welcome, <span id="roleDisplay"></span></p>
+                </div>
+                <button id="loginBtn" class="w-full bg-blue-500 hover:bg-blue-600 text-white py-2 rounded">Login</button>
+                <button id="logoutBtn" class="w-full bg-red-500 hover:bg-red-600 text-white py-2 rounded hidden">Logout</button>
+            </div>
+        </aside>
 
-  <!-- Top Navigation Bar -->
-  <div class="top-nav-wrap">
-    <div class="top-nav-container">
-      <nav class="top-nav" id="topNav">
-        <button type="button" data-target="tab-dashboard" data-label="Dashboard" title="Dashboard" class="navbtn icon-only" aria-label="Dashboard">
-          <span class="nav-icon">🏠</span>
-        </button>
-        <button type="button" data-target="tab-departments" data-label="Departments & Beds" title="Departments & Beds" class="navbtn icon-only" aria-label="Departments & Beds">
-          <span class="nav-icon">🏥</span>
-        </button>
-        <button type="button" data-target="tab-info" data-label="Patient Information" title="Patient Information" class="navbtn icon-only" aria-label="Patient Information">
-          <span class="nav-icon">👤</span>
-        </button>
-        <button type="button" data-target="tab-id" data-label="Identification" title="Identification & Insurance" class="navbtn icon-only" aria-label="Identification & Insurance">
-          <span class="nav-icon">🆔</span>
-        </button>
-        <button type="button" data-target="tab-history" data-label="Medical History" title="Medical History" class="navbtn icon-only" aria-label="Medical History">
-          <span class="nav-icon">📋</span>
-        </button>
-        <button type="button" data-target="tab-physical" data-label="Physical Assessment" title="Physical Assessment" class="navbtn icon-only" aria-label="Physical Assessment">
-          <span class="nav-icon">🔍</span>
-        </button>
-        <button type="button" data-target="tab-assessment" data-label="Treatment Plan" title="Treatment Plan" class="navbtn icon-only" aria-label="Treatment Plan">
-          <span class="nav-icon">⚕️</span>
+        <!-- Main Content -->
+        <main class="flex-1 p-6 bg-gray-100 overflow-y-auto hidden">
+            <!-- Login Section -->
+            <section id="loginTab" class="content-section">
+                <div class="flex items-center justify-center h-full">
+                    <div class="text-center">
+                        <h2 class="text-3xl font-bold">Welcome to the EHR System</h2>
+                        <p class="text-gray-600">Please log in to continue.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Patients Tab -->
+            <section id="patientsTab" class="content-section hidden">
+                <!-- Patient List -->
+                <div id="patientListContainer">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-2xl font-bold">Patients</h2>
+                        <div class="flex items-center space-x-4">
+                            <input type="text" id="searchInput" placeholder="Search patients..." class="p-2 border rounded">
+                            <button id="addPatientBtn" class="bg-blue-500 text-white px-4 py-2 rounded">Add Patient</button>
+                        </div>
+                    </div>
+                    <div class="bg-white shadow-md rounded-lg overflow-hidden">
+                        <table class="min-w-full">
+                            <thead class="bg-gray-200">
+                                <tr>
+                                    <th class="p-3 text-left">Name</th>
+                                    <th class="p-3 text-left">DOB</th>
+                                    <th class="p-3 text-left">Gender</th>
+                                    <th class="p-3 text-left">MRN</th>
+                                    <th class="p-3 text-left">Status</th>
+                                    <th class="p-3 text-left">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="patientList">
+                                <!-- Patient rows will be inserted here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Patient Details -->
+                <div id="patientDetailsContainer" class="hidden">
+                    <button onclick="goBackToList()" class="mb-4 bg-gray-500 text-white px-4 py-2 rounded">← Back to List</button>
+                    <div class="bg-white p-6 rounded-lg shadow-md">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h2 id="details_patientName" class="text-3xl font-bold"></h2>
+                                <p id="details_mrn" class="text-gray-600"></p>
+                                <p id="details_dob" class="text-gray-600"></p>
+                                <p id="details_gender" class="text-gray-600"></p>
+                            </div>
+                            <div class="text-right">
+                                <p class="font-semibold">Allergies:</p>
+                                <p id="details_allergies" class="text-red-500"></p>
+                            </div>
+                        </div>
+                        <div class="mt-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <!-- Vitals -->
+                                <div class="p-4 border rounded-lg">
+                                    <div class="flex justify-between items-center mb-2">
+                                        <h3 class="text-xl font-semibold">Vitals</h3>
+                                        <button onclick="addVitalsRow()" class="bg-blue-500 text-white px-3 py-1 rounded text-sm">Add</button>
+                                    </div>
+                                    <div id="vitalsContent"></div>
+                                </div>
+                                <!-- Labs -->
+                                <div class="p-4 border rounded-lg">
+                                    <div class="flex justify-between items-center mb-2">
+                                        <h3 class="text-xl font-semibold">Lab Results</h3>
+                                        <button onclick="showLabUploadModal()" class="bg-blue-500 text-white px-3 py-1 rounded text-sm">Upload</button>
+                                    </div>
+                                    <div id="labsContent"></div>
+                                </div>
+                                <!-- Meds -->
+                                <div class="p-4 border rounded-lg">
+                                    <div class="flex justify-between items-center mb-2">
+                                        <h3 class="text-xl font-semibold">Medications</h3>
+                                        <button onclick="addMedOrder()" class="bg-blue-500 text-white px-3 py-1 rounded text-sm">Add</button>
+                                    </div>
+                                    <div id="medsContent"></div>
+                                </div>
+                                <!-- Notes -->
+                                <div class="p-4 border rounded-lg">
+                                    <div class="flex justify-between items-center mb-2">
+                                        <h3 class="text-xl font-semibold">Notes</h3>
+                                        <button onclick="addNote()" class="bg-blue-500 text-white px-3 py-1 rounded text-sm">Add</button>
+                                    </div>
+                                    <div id="notesContent"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Departments Tab -->
+            <section id="departmentsTab" class="content-section hidden">
+                <h2 class="text-2xl font-bold mb-4">Departments</h2>
+                <!-- Department content goes here -->
+            </section>
+
+            <!-- Admission Tab -->
+            <section id="admissionTab" class="content-section hidden">
+                <h2 class="text-2xl font-bold mb-4">Patient Admission</h2>
+                <!-- Admission content goes here -->
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal -->
+    <div id="modalContainer" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden">
+        <div id="modalBody" class="bg-white rounded-lg shadow-lg w-1/2">
+            <!-- Modal content will be injected here -->
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 p-4 rounded-lg shadow-lg text-white hidden">
+        <p id="toastMessage"></p>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
+
         </button>
         <button type="button" data-target="tab-labs" data-label="Labs" title="Laboratory & Diagnostics" class="navbtn icon-only" aria-label="Laboratory & Diagnostics">
           <span class="nav-icon">🧪</span>
